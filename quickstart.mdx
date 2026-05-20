@@ -1,81 +1,153 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with Terminality: build your first app"
+description: "Build your first Terminality TUI app from scratch. Follow the complete workflow: import the module, compose a widget tree, and run the UI loop."
 ---
 
-## Get started in three steps
+This page walks you through building a minimal but complete Terminality application. You will import the module, create a `StackPanel` with a centered label and an exit button, hand the widget tree to `HostApplication`, and run the UI loop. By the end you will have a working terminal UI and understand the pattern used in every Terminality application.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  Complete the [installation](/installation) steps before starting. You need Terminality built and linked into your project.
+</Note>
 
-### Step 1: Set up your local environment
+## Build your first app
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Import the module and open the namespace">
+    Terminality ships as a C++23 named module. Add these two lines at the top of your source file — no headers required.
 
-### Step 2: Deploy your changes
+    ```cpp
+    import terminality;
+    using namespace terminality;
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    The single `import terminality;` statement makes the entire public API available: all controls, the layout engine, the event system, and `HostApplication`.
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Enter the terminal">
+    Inside `main`, retrieve the `HostApplication` singleton and call `EnterTerminal()`. This switches the terminal into raw input mode and takes over the output buffer.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```cpp
+    int main()
+    {
+        auto& app = HostApplication::Current();
+        app.EnterTerminal();
+    ```
 
-### Step 3: Go live
+    <Warning>
+      Always pair `EnterTerminal()` with `ExitTerminal()` at the end of `main`. Failing to call `ExitTerminal()` will leave the terminal in raw mode after the process exits.
+    </Warning>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Compose the widget tree">
+    Use the `init<T>()` factory helper to build controls. Pass a lambda that receives a typed pointer to the new control and configures its properties. Nest calls to build a hierarchy.
+
+    ```cpp
+        auto root = init<StackPanel>([](auto* panel)
+        {
+            panel->HorizontalAlignment = HorizaontalAllign::Stretch;
+            panel->VerticalAlignment = VerticalAlign::Stretch;
+
+            panel->AddChild(init<Label>([](auto* label)
+            {
+                label->Text = L"Hello, Terminality!";
+                label->HorizontalAlignment = HorizaontalAllign::Center;
+                label->VerticalAlignment = VerticalAlign::Center;
+            }));
+
+            panel->AddChild(init<Button>([](Button* btn)
+            {
+                btn->Text = L"Exit";
+                btn->HorizontalAlignment = HorizontalAlign::Stretch;
+                btn->VerticalAlignment = VerticalAlign::Top;
+
+                btn->Clicked += []()
+                {
+                    HostApplication::Current().RequestStop();
+                };
+            }));
+        });
+    ```
+
+    The `StackPanel` stretches to fill the screen. The `Label` centres itself within the available space. The `Button` subscribes to the `Clicked` event and calls `RequestStop()` to signal the UI loop to exit.
+  </Step>
+
+  <Step title="Run the UI loop and exit">
+    Transfer ownership of the root widget to `RunUILoop()`. The call blocks until `RequestStop()` is called, then returns. Call `ExitTerminal()` to restore the terminal.
+
+    ```cpp
+        app.RunUILoop(std::move(root));
+        app.ExitTerminal();
+        return 0;
+    }
+    ```
+  </Step>
+</Steps>
+
+## Complete example
+
+Here is the full program in one block, ready to compile:
+
+```cpp
+import terminality;
+using namespace terminality;
+
+int main()
+{
+    auto& app = HostApplication::Current();
+    app.EnterTerminal();
+
+    auto root = init<StackPanel>([](auto* panel)
+    {
+        panel->HorizontalAlignment = HorizaontalAllign::Stretch;
+        panel->VerticalAlignment = VerticalAlign::Stretch;
+
+        panel->AddChild(init<Label>([](auto* label)
+        {
+            label->Text = L"Hello, Terminality!";
+            label->HorizontalAlignment = HorizaontalAllign::Center;
+            label->VerticalAlignment = VerticalAlign::Center;
+        }));
+
+        panel->AddChild(init<Button>([](Button* btn)
+        {
+            btn->Text = L"Exit";
+            btn->HorizontalAlignment = HorizontalAlign::Stretch;
+            btn->VerticalAlignment = VerticalAlign::Top;
+
+            btn->Clicked += []()
+            {
+                HostApplication::Current().RequestStop();
+            };
+        }));
+    });
+
+    app.RunUILoop(std::move(root));
+    app.ExitTerminal();
+    return 0;
+}
+```
+
+## What just happened
+
+**`HostApplication::Current()`** returns the singleton that owns the terminal lifecycle. It is the single entry and exit point for every Terminality program.
+
+**`EnterTerminal()`** puts the terminal into raw mode and sets up the output buffer. From this point, Terminality controls all output; do not write to `stdout` or `stderr` directly while the UI loop is running.
+
+**`init<T>(lambda)`** allocates a control of type `T`, calls the lambda with a typed pointer so you can configure properties inline, and returns a `std::unique_ptr<T>`. This pattern replaces constructors and separate setter calls with a single self-contained expression.
+
+**`AddChild()`** on a container control registers a child widget. The layout engine measures and arranges children automatically on every frame based on their alignment and the available space.
+
+**`btn->Clicked += []() { ... }`** subscribes a lambda to the `Clicked` event. Terminality's event system is type-safe: each event carries its own signature, and subscribers are stored as `std::function` instances.
+
+**`RunUILoop(std::move(root))`** takes ownership of the root widget, then runs the measure-arrange-render and input-poll loop until `RequestStop()` is called.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Build and integrate" icon="download" href="/installation">
+    Set up the CMake build and link Terminality into your own project.
+  </Card>
+  <Card title="What is Terminality?" icon="book" href="/introduction">
+    Understand the architecture, module system, and extension points in depth.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

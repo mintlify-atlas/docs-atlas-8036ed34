@@ -1,0 +1,115 @@
+{
+  "projectType": "framework",
+  "projectName": "Terminality",
+  "projectDescription": "A C++23 TUI framework that brings WPF-style layout and widget hierarchy concepts to the terminal, replacing manual cursor positioning with automatic sizing, alignment, and lazy rendering.",
+  "theme": "aspen",
+  "primaryColor": "#00BFFF",
+  "lightColor": "#E0F7FF",
+  "darkColor": "#003344",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/widget-hierarchy",
+              "concepts/layout-system",
+              "concepts/events-and-properties",
+              "concepts/rendering"
+            ]
+          },
+          {
+            "group": "Controls",
+            "pages": [
+              "controls/layout-controls",
+              "controls/visual-controls",
+              "controls/interactive-controls"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/dialogs",
+              "advanced/navigation",
+              "advanced/custom-controls",
+              "advanced/platform-notes"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Framework",
+            "pages": [
+              "api/host-application",
+              "api/control-base",
+              "api/visual-tree"
+            ]
+          },
+          {
+            "group": "Engine",
+            "pages": [
+              "api/focus-manager",
+              "api/navigator",
+              "api/render-context",
+              "api/dispatch-timer"
+            ]
+          },
+          {
+            "group": "Core Types",
+            "pages": [
+              "api/geometry",
+              "api/color",
+              "api/layout-enums",
+              "api/events-and-properties"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "WPF-style widget hierarchy with containers (Grid, StackPanel, Border, ScrollViewer) and controls (Button, TextBox, CheckBox)",
+    "Automatic layout engine with alignment, margins, and star/auto/cell size distribution",
+    "Lazy rendering with dirty-rect tracking — only changed console cells are redrawn",
+    "Automatic focus management and keyboard navigation without manual mesh maps",
+    "Multi-layered UI with built-in support for dialogs, context menus, and modal overlays",
+    "Type-safe event system (Event<Args...>) with signal/slot pattern and scoped connections",
+    "Reactive Property<TOwner, T> system that automatically triggers measure/arrange/visual invalidation",
+    "Custom control extensibility via ControlBase subclassing with MeasureOverride/ArrangeOverride/RenderOverride",
+    "C++23 module-based import (import terminality;)",
+    "Cross-platform: Windows and modern Linux"
+  ],
+  "publicApiSurface": [
+    "HostApplication::Current() / EnterTerminal() / ExitTerminal() / RunUILoop() / NestUILoop() / RequestStop()",
+    "init<T>(lambda) — factory helper for widget initialization",
+    "ControlBase — base class for all controls with layout, focus, input, and property support",
+    "Property<TOwner, T> — reactive property with invalidation kinds (None, Visual, Arrange, Measure)",
+    "Event<Args...> / EventConnection<Args...> — type-safe signal/slot event system",
+    "StackPanel — vertical/horizontal stacking container with scrolling support",
+    "Grid / RowDefinition / ColumnDefinition / GridLength (Auto, Cell, Star)",
+    "Border — decorative container with header text and content",
+    "ScrollViewer — scrollable content container",
+    "ItemsControl<T> — data-bound list control with item templates",
+    "Label / Button / TextBox / CheckBox / ProgressBar / Spinner",
+    "ContextMenu / MessageBox / OpenFileDialog — built-in dialog controls",
+    "Navigator::Current() / Navigate() / GoBack() / GoHome() — page navigation",
+    "FocusManager::Current() — programmatic focus control",
+    "DispatchTimer::Current() — per-frame tick event for animations",
+    "RenderContext / RenderStream — low-level rendering API for custom controls",
+    "Color enum (16 terminal colors), HorizontalAlign, VerticalAlign, Orientation, TextWrap, TextAlign",
+    "Point / Size / Rect / Thickness / Vector — geometry primitives"
+  ]
+}
